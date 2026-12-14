@@ -20,5 +20,5 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: 25.0.5+100000002.0.LTS
-      - run: wget --quiet http://public.yegor256.com/simian.jar -O /tmp/simian.jar
+      - run: wget --quiet https://github.com/quandarypeak/simian/releases/download/v4.2.1/simian-4.2.1.jar -O /tmp/simian.jar
       - run: java -jar /tmp/simian.jar -threshold=22 "-excludes=**/EOsocketTest.java" "-excludes=**/gen" "-excludes=**/it" "**/*.java"
