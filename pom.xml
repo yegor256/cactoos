@@ -139,7 +139,7 @@
       <plugin>
         <groupId>org.eolang</groupId>
         <artifactId>hone-maven-plugin</artifactId>
-        <version>0.32.0</version>
+        <version>0.33.0</version>
         <executions>
           <execution>
             <goals>
