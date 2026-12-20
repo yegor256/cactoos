@@ -424,6 +424,54 @@
                   <justification>Constructor parameter types relaxed per PECS rules to accept supertype inputs and subtype outputs (#1613)</justification>
                 </item>
                 <item>
+                  <code>java.method.parameterTypeParameterChanged</code>
+                  <old>parameter void org.cactoos.io.InputOf::&lt;init&gt;(===org.cactoos.Scalar&lt;java.net.URL&gt;===)</old>
+                  <new>parameter void org.cactoos.io.InputOf::&lt;init&gt;(===org.cactoos.Scalar&lt;? extends java.net.URL&gt;===)</new>
+                  <justification>Scalar may supply a subtype of URL (#1564)</justification>
+                </item>
+                <item>
+                  <code>java.method.parameterTypeParameterChanged</code>
+                  <old>parameter void org.cactoos.io.ResourceOf::&lt;init&gt;(java.lang.CharSequence, ===org.cactoos.Func&lt;java.lang.CharSequence, org.cactoos.Input&gt;===, java.lang.Class&lt;?&gt;)</old>
+                  <new>parameter void org.cactoos.io.ResourceOf::&lt;init&gt;(java.lang.CharSequence, ===org.cactoos.Func&lt;? super java.lang.CharSequence, ? extends org.cactoos.Input&gt;===, java.lang.Class&lt;?&gt;)</new>
+                  <justification>Fallback accepts supertypes of the resource name type and returns subtypes of Input (#1564)</justification>
+                </item>
+                <item>
+                  <code>java.method.parameterTypeParameterChanged</code>
+                  <old>parameter void org.cactoos.io.ResourceOf::&lt;init&gt;(java.lang.CharSequence, ===org.cactoos.Func&lt;java.lang.CharSequence, org.cactoos.Input&gt;===, java.lang.ClassLoader)</old>
+                  <new>parameter void org.cactoos.io.ResourceOf::&lt;init&gt;(java.lang.CharSequence, ===org.cactoos.Func&lt;? super java.lang.CharSequence, ? extends org.cactoos.Input&gt;===, java.lang.ClassLoader)</new>
+                  <justification>Fallback accepts supertypes of the resource name type and returns subtypes of Input (#1564)</justification>
+                </item>
+                <item>
+                  <code>java.method.parameterTypeParameterChanged</code>
+                  <old>parameter void org.cactoos.io.ResourceOf::&lt;init&gt;(java.lang.CharSequence, ===org.cactoos.Func&lt;java.lang.CharSequence, org.cactoos.Input&gt;===)</old>
+                  <new>parameter void org.cactoos.io.ResourceOf::&lt;init&gt;(java.lang.CharSequence, ===org.cactoos.Func&lt;? super java.lang.CharSequence, ? extends org.cactoos.Input&gt;===)</new>
+                  <justification>Fallback accepts supertypes of the resource name type and returns subtypes of Input (#1564)</justification>
+                </item>
+                <item>
+                  <code>java.method.parameterTypeParameterChanged</code>
+                  <old>parameter void org.cactoos.io.ResourceOf::&lt;init&gt;(org.cactoos.Text, ===org.cactoos.Func&lt;org.cactoos.Text, org.cactoos.Input&gt;===)</old>
+                  <new>parameter void org.cactoos.io.ResourceOf::&lt;init&gt;(org.cactoos.Text, ===org.cactoos.Func&lt;? super org.cactoos.Text, ? extends org.cactoos.Input&gt;===)</new>
+                  <justification>Fallback accepts supertypes of the resource name type and returns subtypes of Input (#1564)</justification>
+                </item>
+                <item>
+                  <code>java.method.parameterTypeParameterChanged</code>
+                  <old>parameter void org.cactoos.io.ResourceOf::&lt;init&gt;(org.cactoos.Text, ===org.cactoos.Func&lt;org.cactoos.Text, org.cactoos.Input&gt;===, java.lang.ClassLoader)</old>
+                  <new>parameter void org.cactoos.io.ResourceOf::&lt;init&gt;(org.cactoos.Text, ===org.cactoos.Func&lt;? super org.cactoos.Text, ? extends org.cactoos.Input&gt;===, java.lang.ClassLoader)</new>
+                  <justification>Fallback accepts supertypes of the resource name type and returns subtypes of Input (#1564)</justification>
+                </item>
+                <item>
+                  <code>java.method.parameterTypeParameterChanged</code>
+                  <old>parameter void org.cactoos.io.TempFile::&lt;init&gt;(===org.cactoos.Scalar&lt;java.nio.file.Path&gt;===, java.lang.String, java.lang.String)</old>
+                  <new>parameter void org.cactoos.io.TempFile::&lt;init&gt;(===org.cactoos.Scalar&lt;? extends java.nio.file.Path&gt;===, java.lang.String, java.lang.String)</new>
+                  <justification>Scalar may supply a subtype of Path (#1564)</justification>
+                </item>
+                <item>
+                  <code>java.method.parameterTypeParameterChanged</code>
+                  <old>parameter void org.cactoos.io.TempFile::&lt;init&gt;(===org.cactoos.Scalar&lt;java.nio.file.Path&gt;===, org.cactoos.Text, org.cactoos.Text)</old>
+                  <new>parameter void org.cactoos.io.TempFile::&lt;init&gt;(===org.cactoos.Scalar&lt;? extends java.nio.file.Path&gt;===, org.cactoos.Text, org.cactoos.Text)</new>
+                  <justification>Scalar may supply a subtype of Path (#1564)</justification>
+                </item>
+                <item>
                   <code>java.method.varargOverloadsOnlyDifferInVarargParameter</code>
                   <justification>Vararg overloads are intentional for API convenience</justification>
                 </item>
