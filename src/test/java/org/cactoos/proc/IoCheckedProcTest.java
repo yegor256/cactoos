@@ -8,6 +8,7 @@ import java.io.IOException;
 import org.cactoos.Proc;
 import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.llorllale.cactoos.matchers.Throws;
 
 /**
@@ -35,6 +36,7 @@ final class IoCheckedProcTest {
     }
 
     @Test
+    @Timeout(value = 10, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
     void rethrowsCheckedToIoException() {
         MatcherAssert.assertThat(
             "Must wrap and throw IOException",

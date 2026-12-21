@@ -11,6 +11,7 @@ import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
 import org.hamcrest.core.IsNull;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.llorllale.cactoos.matchers.Throws;
 
 /**
@@ -63,6 +64,7 @@ final class CheckedTest {
     }
 
     @Test
+    @Timeout(value = 10, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
     void throwsIoException() {
         MatcherAssert.assertThat(
             "Must throw io exception",

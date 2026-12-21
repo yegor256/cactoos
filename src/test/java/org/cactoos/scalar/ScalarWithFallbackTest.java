@@ -11,6 +11,7 @@ import org.cactoos.Fallback;
 import org.cactoos.iterable.IterableOf;
 import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.llorllale.cactoos.matchers.HasValue;
 import org.llorllale.cactoos.matchers.Throws;
 
@@ -126,6 +127,7 @@ final class ScalarWithFallbackTest {
     }
 
     @Test
+    @Timeout(value = 10, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
     void usesFallbackOfInterruptedException() {
         MatcherAssert.assertThat(
             "Must use a fallback from Interrupted in case of exception",
