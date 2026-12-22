@@ -6,6 +6,7 @@ package org.cactoos.io;
 
 import java.io.IOException;
 import java.util.Arrays;
+import org.cactoos.Func;
 import org.cactoos.Text;
 import org.cactoos.bytes.BytesOf;
 import org.cactoos.text.FormattedText;
@@ -23,6 +24,22 @@ import org.llorllale.cactoos.matchers.Throws;
  * @since 0.1
  */
 final class ResourceOfTest {
+
+    @Test
+    void acceptsFallbackForBothResourceNames() throws Exception {
+        final String name = "missing-resource.txt";
+        final Text text = new TextOf(name);
+        final String content = "Fallback content";
+        final Func<Object, InputOf> fallback = input -> new InputOf(content);
+        MatcherAssert.assertThat(
+            "Must read fallback content for both string and text names",
+            Arrays.asList(
+                new TextOf(new ResourceOf(name, fallback)).asString(),
+                new TextOf(new ResourceOf(text, fallback)).asString()
+            ),
+            new IsEqual<>(Arrays.asList(content, content))
+        );
+    }
 
     @Test
     void readsBinaryResource() throws Exception {
