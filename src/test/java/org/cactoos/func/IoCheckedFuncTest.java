@@ -7,6 +7,7 @@ package org.cactoos.func;
 import java.io.IOException;
 import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.llorllale.cactoos.matchers.Throws;
 
 /**
@@ -34,6 +35,7 @@ final class IoCheckedFuncTest {
     }
 
     @Test
+    @Timeout(value = 10, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
     void rethrowsCheckedToIoException() {
         MatcherAssert.assertThat(
             "Must rethrow as IOException",
