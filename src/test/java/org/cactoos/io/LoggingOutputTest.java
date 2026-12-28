@@ -152,4 +152,34 @@ final class LoggingOutputTest {
             )
         );
     }
+
+    @Test
+    void logIntoCreatedLogger() throws Exception {
+        final FakeHandler handler = new FakeHandler();
+        final String dst = "my destination";
+        final Logger logger = Logger.getLogger(dst);
+        logger.addHandler(handler);
+        try {
+            try (
+                OutputStream out = new LoggingOutput(
+                    ByteArrayOutputStream::new,
+                    dst
+                ).stream()
+            ) {
+                out.write(new BytesOf("Hi there").asBytes());
+                out.flush();
+            }
+            MatcherAssert.assertThat(
+                "Must log with the level inherited from the parent logger",
+                handler.toString(),
+                new AllOf<>(
+                    new StringContains("Written 8 byte(s) to my destination"),
+                    new StringContains("Flushed output stream from my destination"),
+                    new StringContains("Closed output stream from my destination")
+                )
+            );
+        } finally {
+            logger.removeHandler(handler);
+        }
+    }
 }
