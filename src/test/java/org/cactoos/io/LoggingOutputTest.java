@@ -7,12 +7,16 @@ package org.cactoos.io;
 import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.cactoos.bytes.BytesOf;
+import org.cactoos.list.ListOf;
 import org.cactoos.scalar.LengthOf;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.AllOf;
+import org.hamcrest.core.IsEqual;
 import org.hamcrest.core.IsNot;
 import org.hamcrest.core.StringContains;
 import org.junit.jupiter.api.Test;
@@ -180,6 +184,64 @@ final class LoggingOutputTest {
             );
         } finally {
             logger.removeHandler(handler);
+        }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void inheritsWarningLevelFromNearestAncestor() throws Exception {
+        final Logger ancestor = Logger.getLogger("cactoos-inherited");
+        final Logger grandparent = Logger.getLogger("cactoos-inherited.grand");
+        final Logger middle = Logger.getLogger(
+            "cactoos-inherited.grand.middle"
+        );
+        final String dst = "cactoos-inherited.grand.middle.child";
+        final Logger child = Logger.getLogger(dst);
+        final List<Logger> loggers = new ListOf<>(
+            ancestor, grandparent, middle, child
+        );
+        final List<Level> previous = new ArrayList<>(loggers.size());
+        for (final Logger logger : loggers) {
+            previous.add(logger.getLevel());
+        }
+        final FakeLevelsHandler handler = new FakeLevelsHandler();
+        try {
+            ancestor.setLevel(Level.INFO);
+            grandparent.setLevel(Level.WARNING);
+            middle.setLevel(null);
+            child.setLevel(null);
+            child.addHandler(handler);
+            try (
+                OutputStream out = new LoggingOutput(
+                    ByteArrayOutputStream::new,
+                    dst
+                ).stream()
+            ) {
+                out.write(new BytesOf("Hi there").asBytes());
+                out.flush();
+            }
+            MatcherAssert.assertThat(
+                "Must log all operations with the nearest ancestor level",
+                handler.records(),
+                new IsEqual<>(
+                    new ListOf<>(
+                        String.format(
+                            "WARNING: Written 8 byte(s) to %s.", dst
+                        ),
+                        String.format(
+                            "WARNING: Flushed output stream from %s.", dst
+                        ),
+                        String.format(
+                            "WARNING: Closed output stream from %s.", dst
+                        )
+                    )
+                )
+            );
+        } finally {
+            child.removeHandler(handler);
+            for (int idx = 0; idx < loggers.size(); ++idx) {
+                loggers.get(idx).setLevel(previous.get(idx));
+            }
         }
     }
 }
