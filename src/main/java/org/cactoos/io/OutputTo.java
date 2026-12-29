@@ -78,7 +78,7 @@ public final class OutputTo implements Output {
             () -> {
                 final File file = path.toFile();
                 if (mkdirs) {
-                    file.getParentFile().mkdirs();
+                    file.getAbsoluteFile().getParentFile().mkdirs();
                 }
                 return new FileOutputStream(file);
             }
