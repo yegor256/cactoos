@@ -10,6 +10,7 @@ import java.io.StringWriter;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.MalformedInputException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
@@ -91,18 +92,15 @@ final class OutputStreamToCloseTest {
         final StringWriter writer = new StringWriter();
         try (OutputStream stream = new OutputStreamTo(writer, StandardCharsets.UTF_8, 16)) {
             stream.write(66);
+            stream.write(new byte[] {65, (byte) 0xFF});
+            throw new AssertionError("Writing malformed input must fail");
+        } catch (final MalformedInputException err) {
             MatcherAssert.assertThat(
-                "Writing malformed input must fail",
-                () -> {
-                    stream.write(new byte[] {65, (byte) 0xFF});
-                    return true;
-                },
-                new Throws<>(MalformedInputException.class)
+                "Closing must not replay failed input or fail again",
+                List.of(writer.toString(), err.getSuppressed().length),
+                new IsEqual<>(List.of("B", 0))
             );
         }
-        MatcherAssert.assertThat(
-            "Closing must not replay failed input", writer.toString(), new IsEqual<>("B")
-        );
     }
 
     @Test
