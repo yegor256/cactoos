@@ -78,8 +78,9 @@ public final class TeeInputStream extends InputStream {
 
     @Override
     public void close() throws IOException {
-        this.input.close();
-        this.output.close();
+        try (this.output) {
+            this.input.close();
+        }
     }
 
     @Override

@@ -6,6 +6,7 @@ package org.cactoos.io;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -14,6 +15,7 @@ import org.cactoos.text.TextOf;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.AllOf;
 import org.hamcrest.core.IsEqual;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -64,6 +66,58 @@ final class TeeInputStreamTest {
                 new IsEqual<>(true)
             );
         }
+    }
+
+    @Test
+    void closesDestinationWhenSourceCloseFails() {
+        final AtomicBoolean closed = new AtomicBoolean();
+        final ByteArrayOutputStream destination = new ByteArrayOutputStream() {
+            @Override
+            public void close() {
+                closed.set(true);
+            }
+        };
+        Assertions.assertThrows(
+            IOException.class,
+            () -> new TeeInputStream(
+                new ByteArrayInputStream(new byte[0]) {
+                    @Override
+                    public void close() throws IOException {
+                        throw new IOException("source");
+                    }
+                }, destination
+            ).close(),
+            "Source close failure must be reported"
+        );
+        MatcherAssert.assertThat(
+            "The output must close even when the input cannot close",
+            closed.get(), new IsEqual<>(true)
+        );
+    }
+
+    @Test
+    void retainsBothCloseFailures() {
+        final IOException problem = Assertions.assertThrows(
+            IOException.class,
+            () -> new TeeInputStream(
+                new ByteArrayInputStream(new byte[0]) {
+                    @Override
+                    public void close() throws IOException {
+                        throw new IOException("source");
+                    }
+                },
+                new ByteArrayOutputStream() {
+                    @Override
+                    public void close() throws IOException {
+                        throw new IOException("destination");
+                    }
+                }
+            ).close(),
+            "Both failures must be recorded"
+        );
+        Assertions.assertEquals(
+            1, problem.getSuppressed().length, "The destination failure must be suppressed"
+        );
     }
 
     /**
