@@ -70,12 +70,6 @@ final class TeeInputStreamTest {
     @Test
     void closesDestinationWhenSourceCloseFails() {
         final AtomicBoolean closed = new AtomicBoolean();
-        final ByteArrayOutputStream destination = new ByteArrayOutputStream() {
-            @Override
-            public void close() {
-                closed.set(true);
-            }
-        };
         try {
             new TeeInputStream(
                 new ByteArrayInputStream(new byte[0]) {
@@ -83,7 +77,13 @@ final class TeeInputStreamTest {
                     public void close() throws IOException {
                         throw new IOException("source");
                     }
-                }, destination
+                },
+                new ByteArrayOutputStream() {
+                    @Override
+                    public void close() {
+                        closed.set(true);
+                    }
+                }
             ).close();
             throw new AssertionError("Source close failure must be reported");
         } catch (final IOException err) {
