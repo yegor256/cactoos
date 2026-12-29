@@ -64,13 +64,6 @@ final class OutputStreamToRangeTest {
         Assertions.assertEquals("BCD", writer.toString(), "The valid subrange must be written");
     }
 
-    /**
-     * Try to write an invalid range.
-     * @param offset Starting offset
-     * @param length Requested byte count
-     * @return Contents of the writer
-     * @throws IOException If I/O fails
-     */
     private static String rejected(final int offset, final int length) throws IOException {
         final StringWriter writer = new StringWriter();
         try (OutputStream stream = new OutputStreamTo(writer, StandardCharsets.UTF_8, 2)) {
