@@ -15,8 +15,8 @@ import org.cactoos.text.TextOf;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.AllOf;
 import org.hamcrest.core.IsEqual;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.llorllale.cactoos.matchers.Throws;
 
 /**
  * Test case for {@link TeeInputStream}.
@@ -77,17 +77,19 @@ final class TeeInputStreamTest {
                 closed.set(true);
             }
         };
-        Assertions.assertThrows(
-            IOException.class,
-            () -> new TeeInputStream(
-                new ByteArrayInputStream(new byte[0]) {
-                    @Override
-                    public void close() throws IOException {
-                        throw new IOException("source");
-                    }
-                }, destination
-            ).close(),
-            "Source close failure must be reported"
+        MatcherAssert.assertThat(
+            "Source close failure must be reported",
+            () -> {
+                new TeeInputStream(
+                    new ByteArrayInputStream(new byte[0]) {
+                        @Override
+                        public void close() throws IOException {
+                            throw new IOException("source");
+                        }
+                    }, destination
+                ).close();
+                return true;
+            }, new Throws<>(IOException.class)
         );
         MatcherAssert.assertThat(
             "The output must close even when the input cannot close",
@@ -97,9 +99,8 @@ final class TeeInputStreamTest {
 
     @Test
     void retainsBothCloseFailures() {
-        final IOException problem = Assertions.assertThrows(
-            IOException.class,
-            () -> new TeeInputStream(
+        try {
+            new TeeInputStream(
                 new ByteArrayInputStream(new byte[0]) {
                     @Override
                     public void close() throws IOException {
@@ -112,12 +113,14 @@ final class TeeInputStreamTest {
                         throw new IOException("destination");
                     }
                 }
-            ).close(),
-            "Both failures must be recorded"
-        );
-        Assertions.assertEquals(
-            1, problem.getSuppressed().length, "The destination failure must be suppressed"
-        );
+            ).close();
+            throw new AssertionError("Both close failures must be recorded");
+        } catch (final IOException err) {
+            MatcherAssert.assertThat(
+                "The destination failure must be suppressed",
+                err.getSuppressed().length, new IsEqual<>(1)
+            );
+        }
     }
 
     /**
