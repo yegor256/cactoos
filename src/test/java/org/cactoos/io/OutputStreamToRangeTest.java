@@ -8,8 +8,10 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
-import org.junit.jupiter.api.Assertions;
+import org.hamcrest.MatcherAssert;
+import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
+import org.llorllale.cactoos.matchers.Throws;
 
 /**
  * Test case for invalid write ranges in {@link OutputStreamTo}.
@@ -20,37 +22,37 @@ final class OutputStreamToRangeTest {
 
     @Test
     void rejectsOversizedRangeBeforeWriting() throws IOException {
-        Assertions.assertEquals(
-            "",
+        MatcherAssert.assertThat(
+            "Invalid range must not write a partial prefix",
             OutputStreamToRangeTest.rejected(0, 3),
-            "Invalid range must not write a partial prefix"
+            new IsEqual<>("")
         );
     }
 
     @Test
     void rejectsNegativeLength() throws IOException {
-        Assertions.assertEquals(
-            "",
+        MatcherAssert.assertThat(
+            "Negative length must not be accepted",
             OutputStreamToRangeTest.rejected(0, -1),
-            "Negative length must not be accepted"
+            new IsEqual<>("")
         );
     }
 
     @Test
     void rejectsNegativeOffsetWithZeroLength() throws IOException {
-        Assertions.assertEquals(
-            "",
+        MatcherAssert.assertThat(
+            "Negative offset must be rejected even with zero length",
             OutputStreamToRangeTest.rejected(-1, 0),
-            "Negative offset must be rejected even with zero length"
+            new IsEqual<>("")
         );
     }
 
     @Test
     void rejectsOffsetBeyondEndWithZeroLength() throws IOException {
-        Assertions.assertEquals(
-            "",
+        MatcherAssert.assertThat(
+            "Offset beyond the array must not be accepted",
             OutputStreamToRangeTest.rejected(3, 0),
-            "Offset beyond the array must not be accepted"
+            new IsEqual<>("")
         );
     }
 
@@ -61,16 +63,23 @@ final class OutputStreamToRangeTest {
             stream.write(new byte[] {65, 66, 67, 68, 69}, 1, 3);
             stream.write(new byte[] {65, 66}, 2, 0);
         }
-        Assertions.assertEquals("BCD", writer.toString(), "The valid subrange must be written");
+        MatcherAssert.assertThat(
+            "The valid subrange must be written",
+            writer.toString(),
+            new IsEqual<>("BCD")
+        );
     }
 
     private static String rejected(final int offset, final int length) throws IOException {
         final StringWriter writer = new StringWriter();
         try (OutputStream stream = new OutputStreamTo(writer, StandardCharsets.UTF_8, 2)) {
-            Assertions.assertThrows(
-                IndexOutOfBoundsException.class,
-                () -> stream.write(new byte[] {65, 66}, offset, length),
-                "The complete invalid range must be rejected"
+            MatcherAssert.assertThat(
+                "The complete invalid range must be rejected",
+                () -> {
+                    stream.write(new byte[] {65, 66}, offset, length);
+                    return true;
+                },
+                new Throws<>(IndexOutOfBoundsException.class)
             );
         }
         return writer.toString();
