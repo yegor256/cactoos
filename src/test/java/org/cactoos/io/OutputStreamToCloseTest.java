@@ -48,7 +48,9 @@ final class OutputStreamToCloseTest {
         ) {
             stream.write(new byte[] {65, (byte) 0xC3});
         }
-        Assertions.assertEquals("A", writer.toString(), "Ignore policy must preserve only complete input");
+        Assertions.assertEquals(
+            "A", writer.toString(), "Ignore policy must preserve only complete input"
+        );
     }
 
     @Test
@@ -70,6 +72,32 @@ final class OutputStreamToCloseTest {
             stream.write(new byte[] {65, (byte) 0xC3});
             stream.write(0xA9);
         }
-        Assertions.assertEquals("Aé", writer.toString(), "A split but complete character must decode");
+        Assertions.assertEquals(
+            "Aé", writer.toString(), "A split but complete character must decode"
+        );
+    }
+
+    @Test
+    void doesNotReplayPrefixAfterMalformedWrite() throws IOException {
+        final StringWriter writer = new StringWriter();
+        try (OutputStream stream = new OutputStreamTo(writer, StandardCharsets.UTF_8, 16)) {
+            stream.write(66);
+            Assertions.assertThrows(
+                MalformedInputException.class,
+                () -> stream.write(new byte[] {65, (byte) 0xFF}),
+                "Writing malformed input must fail"
+            );
+        }
+        Assertions.assertEquals("B", writer.toString(), "Closing must not replay failed input");
+    }
+
+    @Test
+    void rejectsWritesAfterClose() throws IOException {
+        final StringWriter writer = new StringWriter();
+        final OutputStream stream = new OutputStreamTo(writer, StandardCharsets.UTF_8, 16);
+        stream.close();
+        Assertions.assertThrows(
+            IOException.class, () -> stream.write(65), "Writing after close must fail"
+        );
     }
 }

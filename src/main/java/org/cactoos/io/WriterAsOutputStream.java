@@ -56,6 +56,11 @@ final class WriterAsOutputStream extends OutputStream {
     private boolean closed;
 
     /**
+     * Whether decoding or writing failed before buffers were restored.
+     */
+    private boolean failed;
+
+    /**
      * Ctor.
      *
      * @param wtr Writer
@@ -159,6 +164,7 @@ final class WriterAsOutputStream extends OutputStream {
         this.input = new Unchecked<>(new Sticky<>(() -> ByteBuffer.allocate(size)));
         this.output = new Unchecked<>(new Sticky<>(() -> CharBuffer.allocate(size)));
         this.closed = false;
+        this.failed = false;
     }
 
     @Override
@@ -174,12 +180,20 @@ final class WriterAsOutputStream extends OutputStream {
     @Override
     public void write(final byte[] buffer, final int offset,
         final int length) throws IOException {
+        if (this.closed || this.failed) {
+            throw new IOException("Cannot write to a closed or failed stream");
+        }
         int left = length;
         int start = offset;
-        while (left > 0) {
-            final int taken = this.next(buffer, start, left);
-            start += taken;
-            left -= taken;
+        try {
+            while (left > 0) {
+                final int taken = this.next(buffer, start, left);
+                start += taken;
+                left -= taken;
+            }
+        } catch (final IOException err) {
+            this.failed = true;
+            throw err;
         }
     }
 
@@ -188,15 +202,17 @@ final class WriterAsOutputStream extends OutputStream {
         if (!this.closed) {
             this.closed = true;
             try (this.writer) {
-                final ByteBuffer ibuf = this.input.value();
-                final CharBuffer obuf = this.output.value();
-                ibuf.flip();
-                this.decode(ibuf, obuf, true);
-                while (true) {
-                    final CoderResult result = this.decoder.value().flush(obuf);
-                    this.drain(obuf, result);
-                    if (result.isUnderflow()) {
-                        break;
+                if (!this.failed) {
+                    final ByteBuffer ibuf = this.input.value();
+                    final CharBuffer obuf = this.output.value();
+                    ibuf.flip();
+                    this.decode(ibuf, obuf, true);
+                    while (true) {
+                        final CoderResult result = this.decoder.value().flush(obuf);
+                        this.drain(obuf, result);
+                        if (result.isUnderflow()) {
+                            break;
+                        }
                     }
                 }
             }
@@ -215,13 +231,6 @@ final class WriterAsOutputStream extends OutputStream {
         return max;
     }
 
-    /**
-     * Decode the buffered bytes.
-     * @param ibuf Input buffer
-     * @param obuf Output buffer
-     * @param end Whether no more input can arrive
-     * @throws IOException If decoding or writing fails
-     */
     private void decode(final ByteBuffer ibuf, final CharBuffer obuf,
         final boolean end) throws IOException {
         while (true) {
@@ -233,12 +242,6 @@ final class WriterAsOutputStream extends OutputStream {
         }
     }
 
-    /**
-     * Write the decoded characters.
-     * @param obuf Output buffer
-     * @param result Result of decoding or flushing
-     * @throws IOException If decoding or writing fails
-     */
     private void drain(final CharBuffer obuf, final CoderResult result) throws IOException {
         if (result.isError()) {
             result.throwException();
