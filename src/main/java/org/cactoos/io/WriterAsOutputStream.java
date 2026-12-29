@@ -203,18 +203,22 @@ final class WriterAsOutputStream extends OutputStream {
             this.closed = true;
             try (this.writer) {
                 if (!this.failed) {
-                    final ByteBuffer ibuf = this.input.value();
-                    final CharBuffer obuf = this.output.value();
-                    ibuf.flip();
-                    this.decode(ibuf, obuf, true);
-                    while (true) {
-                        final CoderResult result = this.decoder.value().flush(obuf);
-                        this.drain(obuf, result);
-                        if (result.isUnderflow()) {
-                            break;
-                        }
-                    }
+                    this.finish();
                 }
+            }
+        }
+    }
+
+    private void finish() throws IOException {
+        final ByteBuffer ibuf = this.input.value();
+        final CharBuffer obuf = this.output.value();
+        ibuf.flip();
+        this.decode(ibuf, obuf, true);
+        while (true) {
+            final CoderResult result = this.decoder.value().flush(obuf);
+            this.drain(obuf, result);
+            if (result.isUnderflow()) {
+                break;
             }
         }
     }

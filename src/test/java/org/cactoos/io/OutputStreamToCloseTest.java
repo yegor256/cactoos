@@ -10,8 +10,10 @@ import java.io.StringWriter;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.MalformedInputException;
 import java.nio.charset.StandardCharsets;
-import org.junit.jupiter.api.Assertions;
+import org.hamcrest.MatcherAssert;
+import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
+import org.llorllale.cactoos.matchers.Throws;
 
 /**
  * Test case for closing {@link OutputStreamTo} with pending decoder input.
@@ -33,7 +35,9 @@ final class OutputStreamToCloseTest {
         ) {
             stream.write(new byte[] {65, (byte) 0xC3});
         }
-        Assertions.assertEquals("A?", writer.toString(), "Close must replace the incomplete byte");
+        MatcherAssert.assertThat(
+            "Close must replace the incomplete byte", writer.toString(), new IsEqual<>("A?")
+        );
     }
 
     @Test
@@ -48,8 +52,8 @@ final class OutputStreamToCloseTest {
         ) {
             stream.write(new byte[] {65, (byte) 0xC3});
         }
-        Assertions.assertEquals(
-            "A", writer.toString(), "Ignore policy must preserve only complete input"
+        MatcherAssert.assertThat(
+            "Ignore policy must preserve only complete input", writer.toString(), new IsEqual<>("A")
         );
     }
 
@@ -59,8 +63,12 @@ final class OutputStreamToCloseTest {
             OutputStream stream = new OutputStreamTo(new StringWriter(), StandardCharsets.UTF_8, 16)
         ) {
             stream.write(new byte[] {65, (byte) 0xC3});
-            Assertions.assertThrows(
-                MalformedInputException.class, stream::close, "Close must report malformed input"
+            MatcherAssert.assertThat(
+                "Close must report malformed input",
+                () -> {
+                    stream.close();
+                    return true;
+                }, new Throws<>(MalformedInputException.class)
             );
         }
     }
@@ -72,8 +80,8 @@ final class OutputStreamToCloseTest {
             stream.write(new byte[] {65, (byte) 0xC3});
             stream.write(0xA9);
         }
-        Assertions.assertEquals(
-            "Aé", writer.toString(), "A split but complete character must decode"
+        MatcherAssert.assertThat(
+            "A split but complete character must decode", writer.toString(), new IsEqual<>("Aé")
         );
     }
 
@@ -82,22 +90,32 @@ final class OutputStreamToCloseTest {
         final StringWriter writer = new StringWriter();
         try (OutputStream stream = new OutputStreamTo(writer, StandardCharsets.UTF_8, 16)) {
             stream.write(66);
-            Assertions.assertThrows(
-                MalformedInputException.class,
-                () -> stream.write(new byte[] {65, (byte) 0xFF}),
-                "Writing malformed input must fail"
+            MatcherAssert.assertThat(
+                "Writing malformed input must fail",
+                () -> {
+                    stream.write(new byte[] {65, (byte) 0xFF});
+                    return true;
+                },
+                new Throws<>(MalformedInputException.class)
             );
         }
-        Assertions.assertEquals("B", writer.toString(), "Closing must not replay failed input");
+        MatcherAssert.assertThat(
+            "Closing must not replay failed input", writer.toString(), new IsEqual<>("B")
+        );
     }
 
     @Test
     void rejectsWritesAfterClose() throws IOException {
-        final StringWriter writer = new StringWriter();
-        final OutputStream stream = new OutputStreamTo(writer, StandardCharsets.UTF_8, 16);
+        final OutputStream stream = new OutputStreamTo(
+            new StringWriter(), StandardCharsets.UTF_8, 16
+        );
         stream.close();
-        Assertions.assertThrows(
-            IOException.class, () -> stream.write(65), "Writing after close must fail"
+        MatcherAssert.assertThat(
+            "Writing after close must fail",
+            () -> {
+                stream.write(65);
+                return true;
+            }, new Throws<>(IOException.class)
         );
     }
 }
