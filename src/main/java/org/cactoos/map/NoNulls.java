@@ -143,9 +143,13 @@ public class NoNulls<K, V> implements Map<K, V> {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public final void putAll(final Map<? extends K, ? extends V> items) {
-        this.map.putAll(new org.cactoos.map.NoNulls<>((Map<K, V>) items));
+        for (final Map.Entry<? extends K, ? extends V> entry : items.entrySet()) {
+            if (entry.getKey() == null || entry.getValue() == null) {
+                throw new IllegalStateException("Null key or value in #putAll");
+            }
+        }
+        this.map.putAll(items);
     }
 
     @Override
