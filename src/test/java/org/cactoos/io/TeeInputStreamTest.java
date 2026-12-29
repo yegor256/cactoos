@@ -16,7 +16,6 @@ import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.AllOf;
 import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
-import org.llorllale.cactoos.matchers.Throws;
 
 /**
  * Test case for {@link TeeInputStream}.
@@ -77,24 +76,22 @@ final class TeeInputStreamTest {
                 closed.set(true);
             }
         };
-        MatcherAssert.assertThat(
-            "Source close failure must be reported",
-            () -> {
-                new TeeInputStream(
-                    new ByteArrayInputStream(new byte[0]) {
-                        @Override
-                        public void close() throws IOException {
-                            throw new IOException("source");
-                        }
-                    }, destination
-                ).close();
-                return true;
-            }, new Throws<>(IOException.class)
-        );
-        MatcherAssert.assertThat(
-            "The output must close even when the input cannot close",
-            closed.get(), new IsEqual<>(true)
-        );
+        try {
+            new TeeInputStream(
+                new ByteArrayInputStream(new byte[0]) {
+                    @Override
+                    public void close() throws IOException {
+                        throw new IOException("source");
+                    }
+                }, destination
+            ).close();
+            throw new AssertionError("Source close failure must be reported");
+        } catch (final IOException err) {
+            MatcherAssert.assertThat(
+                "The output must close even when the input cannot close",
+                closed.get(), new IsEqual<>(true)
+            );
+        }
     }
 
     @Test
