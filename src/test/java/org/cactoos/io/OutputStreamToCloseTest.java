@@ -59,18 +59,19 @@ final class OutputStreamToCloseTest {
 
     @Test
     void reportsIncompleteTrailingSequenceOnClose() throws IOException {
-        try (
-            OutputStream stream = new OutputStreamTo(new StringWriter(), StandardCharsets.UTF_8, 16)
-        ) {
-            stream.write(new byte[] {65, (byte) 0xC3});
-            MatcherAssert.assertThat(
-                "Close must report malformed input",
-                () -> {
-                    stream.close();
-                    return true;
-                }, new Throws<>(MalformedInputException.class)
-            );
-        }
+        MatcherAssert.assertThat(
+            "Close must report malformed input",
+            () -> {
+                try (
+                    OutputStream stream = new OutputStreamTo(
+                        new StringWriter(), StandardCharsets.UTF_8, 16
+                    )
+                ) {
+                    stream.write(new byte[] {65, (byte) 0xC3});
+                }
+                return true;
+            }, new Throws<>(MalformedInputException.class)
+        );
     }
 
     @Test
