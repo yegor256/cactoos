@@ -8,8 +8,11 @@ import java.io.StringReader;
 import org.cactoos.text.TextOf;
 import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.llorllale.cactoos.matchers.IsText;
 import org.llorllale.cactoos.matchers.IsTrue;
+import org.llorllale.cactoos.matchers.Throws;
 
 /**
  * Test case for {@link ReaderAsBytes}.
@@ -41,6 +44,24 @@ final class ReaderAsBytesTest {
             "Must close the reader after reading it",
             reader.isClosed(),
             new IsTrue()
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -7})
+    void rejectsNonpositiveBufferSize(final int size) {
+        MatcherAssert.assertThat(
+            "Cannot reject a nonpositive buffer size before reading",
+            () -> new ReaderAsBytes(
+                new StringReader("data") {
+                    @Override
+                    public int read(final char[] buffer, final int offset, final int length) {
+                        throw new IllegalStateException("Unexpected reader access");
+                    }
+                },
+                size
+            ).asBytes(),
+            new Throws<>(IllegalArgumentException.class)
         );
     }
 }
