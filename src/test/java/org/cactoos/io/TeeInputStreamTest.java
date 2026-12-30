@@ -15,6 +15,7 @@ import org.cactoos.text.TextOf;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.AllOf;
 import org.hamcrest.core.IsEqual;
+import org.hamcrest.core.IsSame;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -96,26 +97,69 @@ final class TeeInputStreamTest {
 
     @Test
     void retainsBothCloseFailures() {
+        final IOException source = new IOException("source");
+        final IOException destination = new IOException("destination");
         try {
             new TeeInputStream(
                 new ByteArrayInputStream(new byte[0]) {
                     @Override
                     public void close() throws IOException {
-                        throw new IOException("source");
+                        throw source;
                     }
                 },
                 new ByteArrayOutputStream() {
                     @Override
                     public void close() throws IOException {
-                        throw new IOException("destination");
+                        throw destination;
                     }
                 }
             ).close();
             throw new AssertionError("Both close failures must be recorded");
         } catch (final IOException err) {
             MatcherAssert.assertThat(
-                "The destination failure must be suppressed",
-                err.getSuppressed().length, new IsEqual<>(1)
+                "The source failure must remain primary",
+                err, new IsSame<>(source)
+            );
+            MatcherAssert.assertThat(
+                "Only the destination failure must be suppressed",
+                err.getSuppressed(), new IsEqual<>(new Throwable[]{destination})
+            );
+        }
+    }
+
+    @Test
+    void retainsSharedCloseFailure() {
+        final IOException failure = new IOException("shared");
+        final AtomicBoolean closed = new AtomicBoolean();
+        try {
+            new TeeInputStream(
+                new ByteArrayInputStream(new byte[0]) {
+                    @Override
+                    public void close() throws IOException {
+                        throw failure;
+                    }
+                },
+                new ByteArrayOutputStream() {
+                    @Override
+                    public void close() throws IOException {
+                        closed.set(true);
+                        throw failure;
+                    }
+                }
+            ).close();
+            throw new AssertionError("Shared close failure must be reported");
+        } catch (final IOException err) {
+            MatcherAssert.assertThat(
+                "The output must still close",
+                closed.get(), new IsEqual<>(true)
+            );
+            MatcherAssert.assertThat(
+                "The shared failure must remain primary",
+                err, new IsSame<>(failure)
+            );
+            MatcherAssert.assertThat(
+                "The shared failure must not suppress itself",
+                err.getSuppressed().length, new IsEqual<>(0)
             );
         }
     }

@@ -77,10 +77,23 @@ public final class TeeInputStream extends InputStream {
     }
 
     @Override
+    @SuppressWarnings("PMD.AvoidCatchingGenericException")
     public void close() throws IOException {
-        try (this.output) {
+        try {
             this.input.close();
+            // @checkstyle IllegalCatchCheck (1 line)
+        } catch (final Throwable inputerr) {
+            try {
+                this.output.close();
+                // @checkstyle IllegalCatchCheck (1 line)
+            } catch (final Throwable outputerr) {
+                if (inputerr != outputerr) {
+                    inputerr.addSuppressed(outputerr);
+                }
+            }
+            throw inputerr;
         }
+        this.output.close();
     }
 
     @Override
