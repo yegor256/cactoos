@@ -118,6 +118,9 @@ final class ReaderAsBytes implements Bytes {
 
     @Override
     public byte[] asBytes() throws Exception {
+        if (this.size <= 0) {
+            throw new IllegalArgumentException("Buffer size must be positive");
+        }
         final char[] buffer = new char[this.size];
         final StringBuilder builder = new StringBuilder(this.size);
         while (true) {

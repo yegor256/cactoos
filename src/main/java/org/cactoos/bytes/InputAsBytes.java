@@ -54,6 +54,9 @@ public final class InputAsBytes implements Bytes {
 
     @Override
     public byte[] asBytes() throws Exception {
+        if (this.size <= 0) {
+            throw new IllegalArgumentException("Buffer size must be positive");
+        }
         try (
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             InputStream stream = new TeeInput(
