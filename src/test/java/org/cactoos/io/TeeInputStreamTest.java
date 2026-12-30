@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicBoolean;
+import org.cactoos.iterable.Joined;
 import org.cactoos.list.ListOf;
 import org.cactoos.scalar.LengthOf;
 import org.cactoos.text.TextOf;
@@ -120,7 +121,7 @@ final class TeeInputStreamTest {
         } catch (final IOException err) {
             MatcherAssert.assertThat(
                 "The source must be primary, with only the destination suppressed",
-                new org.cactoos.iterable.Joined<Throwable>(
+                new Joined<Throwable>(
                     err, new ListOf<>(err.getSuppressed())
                 ),
                 new IsIterableContainingInOrder<Throwable>(

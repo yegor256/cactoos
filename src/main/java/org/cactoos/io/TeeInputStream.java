@@ -90,7 +90,6 @@ public final class TeeInputStream extends InputStream {
                 this.output.close();
                 // @checkstyle IllegalCatchCheck (1 line)
             } catch (final Throwable outputerr) {
-                // Self-suppression is defined by identity, not equals().
                 if (inputerr != outputerr) {
                     inputerr.addSuppressed(outputerr);
                 }
