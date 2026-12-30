@@ -42,6 +42,27 @@ final class OutputStreamToCloseTest {
     }
 
     @Test
+    void replacesIncompleteSequenceAfterGrowingTinyBuffer() throws IOException {
+        final StringWriter writer = new StringWriter();
+        try (
+            OutputStream stream = new OutputStreamTo(
+                writer, StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPLACE).replaceWith("?"),
+                1
+            )
+        ) {
+            stream.write(65);
+            stream.write(0xF0);
+            stream.write(0x9D);
+        }
+        MatcherAssert.assertThat(
+            "Close must handle incomplete input after buffer growth",
+            writer.toString(),
+            new IsEqual<>("A?")
+        );
+    }
+
+    @Test
     void ignoresIncompleteTrailingSequenceWhenRequested() throws IOException {
         final StringWriter writer = new StringWriter();
         try (

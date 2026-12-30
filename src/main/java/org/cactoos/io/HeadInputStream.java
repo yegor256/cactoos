@@ -80,7 +80,7 @@ public final class HeadInputStream extends InputStream {
     @Override
     public long skip(final long skip) throws IOException {
         final long adjusted;
-        if (this.processed + skip > this.length) {
+        if (skip > this.length - this.processed) {
             adjusted = this.length - this.processed;
         } else {
             adjusted = skip;
