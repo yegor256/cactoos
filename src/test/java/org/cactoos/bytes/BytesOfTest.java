@@ -23,11 +23,14 @@ import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.AllOf;
 import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.llorllale.cactoos.matchers.EndsWith;
 import org.llorllale.cactoos.matchers.HasString;
 import org.llorllale.cactoos.matchers.IsText;
 import org.llorllale.cactoos.matchers.IsTrue;
 import org.llorllale.cactoos.matchers.StartsWith;
+import org.llorllale.cactoos.matchers.Throws;
 
 /**
  * Test case for {@link BytesOf}.
@@ -105,6 +108,40 @@ final class BytesOfTest {
                 new StartsWith("Hello,"),
                 new EndsWith("товарищ!")
             )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1, Integer.MIN_VALUE})
+    void rejectsNonpositiveReaderBuffer(final int size) {
+        MatcherAssert.assertThat(
+            "Must reject an invalid buffer before reading",
+            () -> new BytesOf(
+                new StringReader("sample") {
+                    @Override
+                    public int read(final char[] buf, final int off, final int len)
+                        throws IOException {
+                        throw new IOException("Reader must not be read");
+                    }
+                },
+                size
+            ).asBytes(),
+            new Throws<>("Buffer size must be positive", IllegalArgumentException.class)
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1, Integer.MIN_VALUE})
+    void rejectsNonpositiveInputBuffer(final int size) {
+        MatcherAssert.assertThat(
+            "Must reject an invalid buffer before opening the input",
+            () -> new BytesOf(
+                () -> {
+                    throw new IOException("Input must not be opened");
+                },
+                size
+            ).asBytes(),
+            new Throws<>("Buffer size must be positive", IllegalArgumentException.class)
         );
     }
 
