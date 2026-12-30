@@ -10,9 +10,11 @@ import java.io.IOException;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicBoolean;
+import org.cactoos.list.ListOf;
 import org.cactoos.scalar.LengthOf;
 import org.cactoos.text.TextOf;
 import org.hamcrest.MatcherAssert;
+import org.hamcrest.collection.IsIterableContainingInOrder;
 import org.hamcrest.core.AllOf;
 import org.hamcrest.core.IsEqual;
 import org.hamcrest.core.IsSame;
@@ -117,12 +119,16 @@ final class TeeInputStreamTest {
             throw new AssertionError("Both close failures must be recorded");
         } catch (final IOException err) {
             MatcherAssert.assertThat(
-                "The source failure must remain primary",
-                err, new IsSame<>(source)
-            );
-            MatcherAssert.assertThat(
-                "Only the destination failure must be suppressed",
-                err.getSuppressed(), new IsEqual<>(new Throwable[]{destination})
+                "The source must be primary, with only the destination suppressed",
+                new org.cactoos.iterable.Joined<Throwable>(
+                    err, new ListOf<>(err.getSuppressed())
+                ),
+                new IsIterableContainingInOrder<Throwable>(
+                    new ListOf<>(
+                        new IsSame<>(source),
+                        new IsSame<>(destination)
+                    )
+                )
             );
         }
     }
@@ -150,16 +156,15 @@ final class TeeInputStreamTest {
             throw new AssertionError("Shared close failure must be reported");
         } catch (final IOException err) {
             MatcherAssert.assertThat(
-                "The output must still close",
-                closed.get(), new IsEqual<>(true)
-            );
-            MatcherAssert.assertThat(
-                "The shared failure must remain primary",
-                err, new IsSame<>(failure)
-            );
-            MatcherAssert.assertThat(
-                "The shared failure must not suppress itself",
-                err.getSuppressed().length, new IsEqual<>(0)
+                "The output must close and the shared failure must not suppress itself",
+                new ListOf<Object>(closed.get(), err, err.getSuppressed().length),
+                new IsIterableContainingInOrder<Object>(
+                    new ListOf<>(
+                        new IsEqual<>(true),
+                        new IsSame<>(failure),
+                        new IsEqual<>(0)
+                    )
+                )
             );
         }
     }
