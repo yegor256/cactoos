@@ -74,15 +74,25 @@ public final class AbbreviatedRight extends TextEnvelope {
                     new ScalarOf<>(() -> new Sticky(text)),
                     (Text t) -> new LengthOf(t).value() <= max,
                     t -> t,
-                    t -> new FormattedText(
-                        "%s%s",
-                        new Sub(
-                            t,
-                            0,
-                            max - AbbreviatedRight.ELLIPSES.length()
-                        ),
-                        AbbreviatedRight.ELLIPSES
-                    )
+                    t -> {
+                        if (max < AbbreviatedRight.ELLIPSES.length()) {
+                            throw new IllegalArgumentException(
+                                new FormattedText(
+                                    "Can't abbreviate to %d chars, the ellipses take %d",
+                                    max, AbbreviatedRight.ELLIPSES.length()
+                                ).asString()
+                            );
+                        }
+                        return new FormattedText(
+                            "%s%s",
+                            new Sub(
+                                t,
+                                0,
+                                max - AbbreviatedRight.ELLIPSES.length()
+                            ),
+                            AbbreviatedRight.ELLIPSES
+                        );
+                    }
                 )
             )
         );

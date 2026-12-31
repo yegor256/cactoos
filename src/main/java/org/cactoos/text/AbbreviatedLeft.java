@@ -74,16 +74,26 @@ public final class AbbreviatedLeft extends TextEnvelope {
                     new ScalarOf<>(() -> new Sticky(text)),
                     (Text t) -> new LengthOf(t).value() <= max,
                     t -> t,
-                    t -> new FormattedText(
-                        "%s%s",
-                        AbbreviatedLeft.ELLIPSES,
-                        new Sub(
-                            t.asString(),
-                            (int) (new LengthOf(t).value()
-                                - max + AbbreviatedLeft.ELLIPSES.length()),
-                            new LengthOf(t).value().intValue()
-                        )
-                    )
+                    t -> {
+                        if (max < AbbreviatedLeft.ELLIPSES.length()) {
+                            throw new IllegalArgumentException(
+                                new FormattedText(
+                                    "Can't abbreviate to %d chars, the ellipses take %d",
+                                    max, AbbreviatedLeft.ELLIPSES.length()
+                                ).asString()
+                            );
+                        }
+                        return new FormattedText(
+                            "%s%s",
+                            AbbreviatedLeft.ELLIPSES,
+                            new Sub(
+                                t.asString(),
+                                (int) (new LengthOf(t).value()
+                                    - max + AbbreviatedLeft.ELLIPSES.length()),
+                                new LengthOf(t).value().intValue()
+                            )
+                        );
+                    }
                 )
             )
         );

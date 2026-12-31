@@ -9,6 +9,7 @@ import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.AllOf;
 import org.junit.jupiter.api.Test;
 import org.llorllale.cactoos.matchers.IsText;
+import org.llorllale.cactoos.matchers.Throws;
 
 /**
  * Test case for {@link AbbreviatedRight}.
@@ -125,6 +126,18 @@ final class AbbreviatedRightTest {
                 new IsText(
                     "The lazy bla..."
                 )
+            )
+        );
+    }
+
+    @Test
+    void rejectsWidthNarrowerThanEllipses() {
+        MatcherAssert.assertThat(
+            "Must not return a text wider than the max width",
+            () -> new AbbreviatedRight("hello world", 2).asString(),
+            new Throws<>(
+                "Can't abbreviate to 2 chars, the ellipses take 3",
+                IllegalArgumentException.class
             )
         );
     }
