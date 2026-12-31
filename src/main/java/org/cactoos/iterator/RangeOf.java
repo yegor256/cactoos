@@ -6,6 +6,7 @@ package org.cactoos.iterator;
 
 import java.util.Iterator;
 import java.util.NoSuchElementException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import org.cactoos.Func;
 import org.cactoos.func.UncheckedFunc;
@@ -35,6 +36,11 @@ public final class
     private final T max;
 
     /**
+     * Whether the maximum value has been returned.
+     */
+    private final AtomicBoolean done;
+
+    /**
      * Ctor.
      *
      * @param min Start of the range
@@ -46,11 +52,12 @@ public final class
         this.inc = new UncheckedFunc<>(incrementor);
         this.value = new AtomicReference<>(min);
         this.max = max;
+        this.done = new AtomicBoolean(false);
     }
 
     @Override
     public boolean hasNext() {
-        return this.value.get().compareTo(this.max) <= 0;
+        return !this.done.get() && this.value.get().compareTo(this.max) <= 0;
     }
 
     @Override
@@ -59,7 +66,11 @@ public final class
             throw new NoSuchElementException();
         }
         final T result = this.value.get();
-        this.value.set(this.inc.apply(result));
+        if (result.compareTo(this.max) == 0) {
+            this.done.set(true);
+        } else {
+            this.value.set(this.inc.apply(result));
+        }
         return result;
     }
 }
