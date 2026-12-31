@@ -6,6 +6,7 @@ package org.cactoos.io;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Objects;
 
 /**
  * Input stream that only shows the first N bytes of the original stream.
@@ -62,8 +63,11 @@ public final class HeadInputStream extends InputStream {
 
     @Override
     public int read(final byte[] buf, final int off, final int len) throws IOException {
+        Objects.checkFromIndexSize(off, len, buf.length);
         final int adjusted;
-        if (this.processed >= this.length) {
+        if (len == 0) {
+            adjusted = 0;
+        } else if (this.processed >= this.length) {
             adjusted = -1;
         } else {
             final int done = this.origin.read(
