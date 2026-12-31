@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 15
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-26.04, windows-2025, macos-26]
         java: [25]
@@ -32,4 +33,11 @@ jobs:
             ${{ runner.os }}-jdk-${{ matrix.java }}-maven-
       - run: java -version
       - run: mvn -version
-      - run: mvn --errors --batch-mode clean install -Pqulice
+      # hone-maven-plugin needs a working Docker daemon.
+      # - skipWithoutDocker: macOS runners have no docker binary
+      # - skipOnWindows: Windows runners ship docker CLI but no usable daemon for hone
+      # Quote -D args for PowerShell on Windows.
+      - run: >-
+          mvn --errors --batch-mode clean install -Pqulice
+          "-Dhone.skipWithoutDocker=true"
+          "-Dhone.skipOnWindows=true"
