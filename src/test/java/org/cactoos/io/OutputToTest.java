@@ -6,6 +6,7 @@ package org.cactoos.io;
 
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import org.cactoos.scalar.LengthOf;
 import org.hamcrest.MatcherAssert;
@@ -152,5 +153,21 @@ final class OutputToTest {
             new InputOf(output.getBuffer()),
             new HasContent(txt)
         );
+    }
+
+    @Test
+    void writesIntoRelativePathWithoutParent() throws Exception {
+        final Path path = Files.createTempFile(Path.of("."), "cactoos-", ".txt").getFileName();
+        final String content = "Hello, relative path!";
+        try {
+            new LengthOf(new TeeInput(content, new OutputTo(path))).value();
+            MatcherAssert.assertThat(
+                "Must write into a relative filename without a parent",
+                new InputOf(path),
+                new HasContent(content)
+            );
+        } finally {
+            Files.deleteIfExists(path);
+        }
     }
 }
