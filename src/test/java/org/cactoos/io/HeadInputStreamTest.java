@@ -164,4 +164,40 @@ final class HeadInputStreamTest {
             );
         }
     }
+
+    @Test
+    void skipsOnlyRestOfHeadWhenSkipCountOverflows() throws Exception {
+        try (
+            HeadInputStream stream = new HeadInputStream(
+                new ByteArrayInputStream(new byte[] {11, 23, 37, 41, 59}),
+                3
+            )
+        ) {
+            stream.read();
+            MatcherAssert.assertThat(
+                "Must skip only the rest of the head, even for Long.MAX_VALUE",
+                stream.skip(Long.MAX_VALUE),
+                new IsEqual<>(2L)
+            );
+        }
+    }
+
+    @Test
+    void leavesBytesAfterHeadWhenSkipCountOverflows() throws Exception {
+        final ByteArrayInputStream origin = new ByteArrayInputStream(
+            new byte[] {11, 23, 37, 41, 59}
+        );
+        try (HeadInputStream stream = new HeadInputStream(origin, 3)) {
+            stream.read();
+            final long skipped = stream.skip(Long.MAX_VALUE);
+            MatcherAssert.assertThat(
+                String.format(
+                    "Must not consume bytes beyond the head after skipping %d bytes",
+                    skipped
+                ),
+                origin.read(),
+                new IsEqual<>(41)
+            );
+        }
+    }
 }
