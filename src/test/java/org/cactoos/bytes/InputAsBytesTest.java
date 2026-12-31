@@ -15,8 +15,11 @@ import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.AllOf;
 import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.llorllale.cactoos.matchers.EndsWith;
 import org.llorllale.cactoos.matchers.StartsWith;
+import org.llorllale.cactoos.matchers.Throws;
 
 /**
  * Test case for {@link InputAsBytes}.
@@ -100,6 +103,21 @@ final class InputAsBytesTest {
                 new StartsWith("Hello,"),
                 new EndsWith("товарищ!")
             )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -3})
+    void rejectsNonpositiveBufferSize(final int size) {
+        MatcherAssert.assertThat(
+            "Cannot reject a nonpositive buffer size before opening the input",
+            () -> new InputAsBytes(
+                () -> {
+                    throw new IllegalStateException("Unexpected input opening");
+                },
+                size
+            ).asBytes(),
+            new Throws<>(IllegalArgumentException.class)
         );
     }
 }
