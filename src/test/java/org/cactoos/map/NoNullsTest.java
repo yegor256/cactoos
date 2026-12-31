@@ -5,6 +5,7 @@
 package org.cactoos.map;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.AllOf;
@@ -268,6 +269,46 @@ final class NoNullsTest {
     }
 
     @Test
+    void putAllRejectsNullKeyWithoutUpdating() {
+        MatcherAssert.assertThat(
+            "Can't reject a null key without updating the destination",
+            NoNullsTest.bulkResult(null, 2),
+            new IsEqual<>(new MapEntry<>(true, NoNullsTest.mapOf(0, 0, 3, 3)))
+        );
+    }
+
+    @Test
+    void putAllRejectsNullValueWithoutUpdating() {
+        MatcherAssert.assertThat(
+            "Can't reject a null value without updating the destination",
+            NoNullsTest.bulkResult(2, null),
+            new IsEqual<>(new MapEntry<>(true, NoNullsTest.mapOf(0, 0, 3, 3)))
+        );
+    }
+
+    @Test
+    void putAllCopiesValidEntries() {
+        final Map<Number, CharSequence> origin = new HashMap<>(2);
+        origin.put(0, "before");
+        new NoNulls<>(origin).putAll(
+            new MapOf<Integer, String>(
+                new MapEntry<>(0, "after"),
+                new MapEntry<>(1, "added")
+            )
+        );
+        MatcherAssert.assertThat(
+            "Can't copy valid entries from a subtype map",
+            origin,
+            new IsEqual<>(
+                new MapOf<Number, CharSequence>(
+                    new MapEntry<>(0, "after"),
+                    new MapEntry<>(1, "added")
+                )
+            )
+        );
+    }
+
+    @Test
     void clear() {
         MatcherAssert.assertThat(
             "Can't call #clear()",
@@ -361,6 +402,24 @@ final class NoNullsTest {
                 IllegalStateException.class
             )
         );
+    }
+
+    private static Map.Entry<Boolean, Map<Integer, Integer>> bulkResult(
+        final Integer key, final Integer value
+    ) {
+        final Map<Integer, Integer> origin = NoNullsTest.mapOf(0, 0, 3, 3);
+        final Map<Integer, Integer> items = new LinkedHashMap<>(3);
+        items.put(0, 7);
+        items.put(1, 1);
+        items.put(key, value);
+        boolean rejected;
+        try {
+            new NoNulls<>(origin).putAll(items);
+            rejected = false;
+        } catch (final IllegalStateException ignored) {
+            rejected = true;
+        }
+        return new MapEntry<>(rejected, origin);
     }
 
     private static Map<Integer, Integer> mapOf(final int key, final int val) {
