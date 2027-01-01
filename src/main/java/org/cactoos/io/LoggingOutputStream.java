@@ -113,7 +113,7 @@ public final class LoggingOutputStream extends OutputStream {
         this.origin.write(buf, offset, len);
         this.bytes.getAndAdd((long) len);
         this.time.getAndAdd(Duration.between(start, Instant.now()).toMillis());
-        final Level level = this.logger.value().getLevel();
+        final Level level = this.level();
         if (!level.equals(Level.INFO)) {
             this.logger.value().log(
                 level,
@@ -132,7 +132,7 @@ public final class LoggingOutputStream extends OutputStream {
     @Override
     public void close() throws IOException {
         this.origin.close();
-        final Level level = this.logger.value().getLevel();
+        final Level level = this.level();
         if (level.equals(Level.INFO)) {
             this.logger.value().log(
                 level,
@@ -160,7 +160,7 @@ public final class LoggingOutputStream extends OutputStream {
     @Override
     public void flush() throws IOException {
         this.origin.flush();
-        final Level level = this.logger.value().getLevel();
+        final Level level = this.level();
         if (level.equals(Level.INFO)) {
             this.logger.value().log(
                 level,
@@ -183,5 +183,13 @@ public final class LoggingOutputStream extends OutputStream {
                 )
             ).asString()
         );
+    }
+
+    private Level level() {
+        Logger current = this.logger.value();
+        while (current.getLevel() == null) {
+            current = current.getParent();
+        }
+        return current.getLevel();
     }
 }
