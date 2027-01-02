@@ -56,6 +56,16 @@ final class WriterAsOutputStream extends OutputStream {
     private final int size;
 
     /**
+     * Whether the stream has already been closed.
+     */
+    private boolean closed;
+
+    /**
+     * Whether decoding or writing failed before buffers were restored.
+     */
+    private boolean failed;
+
+    /**
      * Ctor.
      *
      * @param wtr Writer
@@ -157,6 +167,8 @@ final class WriterAsOutputStream extends OutputStream {
         this.writer = wtr;
         this.decoder = new Unchecked<>(new Sticky<>(ddr));
         this.size = size;
+        this.closed = false;
+        this.failed = false;
     }
 
     @Override
@@ -172,18 +184,46 @@ final class WriterAsOutputStream extends OutputStream {
     @Override
     public void write(final byte[] buffer, final int offset,
         final int length) throws IOException {
+        if (this.closed || this.failed) {
+            throw new IOException("Cannot write to a closed or failed stream");
+        }
         int left = length;
         int start = offset;
-        while (left > 0) {
-            final int taken = this.next(buffer, start, left);
-            start += taken;
-            left -= taken;
+        try {
+            while (left > 0) {
+                final int taken = this.next(buffer, start, left);
+                start += taken;
+                left -= taken;
+            }
+        } catch (final IOException err) {
+            this.failed = true;
+            throw err;
         }
     }
 
     @Override
     public void close() throws IOException {
-        this.writer.close();
+        if (!this.closed) {
+            this.closed = true;
+            try (this.writer) {
+                if (!this.failed) {
+                    this.finish();
+                }
+            }
+        }
+    }
+
+    private void finish() throws IOException {
+        final ByteBuffer ibuf = this.grown();
+        ibuf.flip();
+        this.decode(ibuf, true);
+        while (true) {
+            final CoderResult result = this.decoder.value().flush(this.output);
+            this.drain(result);
+            if (result.isUnderflow()) {
+                break;
+            }
+        }
     }
 
     private int next(final byte[] buffer, final int offset,
@@ -192,34 +232,38 @@ final class WriterAsOutputStream extends OutputStream {
         final int max = Math.min(length, ibuf.remaining());
         ibuf.put(buffer, offset, max);
         ibuf.flip();
-        this.decode(ibuf);
+        this.decode(ibuf, false);
         ibuf.compact();
         return max;
     }
 
-    private void decode(final ByteBuffer ibuf) throws IOException {
+    private void decode(final ByteBuffer ibuf, final boolean end) throws IOException {
         if (this.output == null) {
             this.output = CharBuffer.allocate(this.size);
         }
         while (true) {
             final CoderResult result = this.decoder.value().decode(
-                ibuf, this.output, false
+                ibuf, this.output, end
             );
-            if (result.isError()) {
-                result.throwException();
-            }
-            final int written = this.output.position();
-            this.writer.write(this.output.array(), 0, written);
-            this.writer.flush();
-            this.output.rewind();
+            this.drain(result);
             if (result.isUnderflow()) {
                 break;
             }
-            if (written == 0) {
-                this.output = CharBuffer.allocate(
-                    Math.max(1, this.output.capacity() * 2)
-                );
-            }
+        }
+    }
+
+    private void drain(final CoderResult result) throws IOException {
+        if (result.isError()) {
+            result.throwException();
+        }
+        final int written = this.output.position();
+        this.writer.write(this.output.array(), 0, written);
+        this.writer.flush();
+        this.output.rewind();
+        if (result.isOverflow() && written == 0) {
+            this.output = CharBuffer.allocate(
+                Math.max(1, this.output.capacity() * 2)
+            );
         }
     }
 
