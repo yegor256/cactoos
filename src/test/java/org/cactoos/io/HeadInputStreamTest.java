@@ -11,6 +11,7 @@ import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
 import org.llorllale.cactoos.matchers.HasContent;
 import org.llorllale.cactoos.matchers.IsText;
+import org.llorllale.cactoos.matchers.Throws;
 
 /**
  * Test cases for {@link HeadInputStream}.
@@ -197,6 +198,82 @@ final class HeadInputStreamTest {
                 ),
                 origin.read(),
                 new IsEqual<>(41)
+            );
+        }
+    }
+
+    @Test
+    void readsEmptyBufferAtLimit() throws Exception {
+        try (
+            HeadInputStream stream = new HeadInputStream(
+                new ByteArrayInputStream(new byte[] {11, 23}), 1
+            )
+        ) {
+            stream.read();
+            MatcherAssert.assertThat(
+                "Empty read must return zero after the head is exhausted",
+                stream.read(new byte[] {}),
+                new IsEqual<>(0)
+            );
+        }
+    }
+
+    @Test
+    void readsEmptyRangeInEmptyHead() throws Exception {
+        try (
+            HeadInputStream stream = new HeadInputStream(
+                new ByteArrayInputStream(new byte[] {37}), 0
+            )
+        ) {
+            MatcherAssert.assertThat(
+                "Empty range at the end of the buffer must return zero",
+                stream.read(new byte[2], 2, 0),
+                new IsEqual<>(0)
+            );
+        }
+    }
+
+    @Test
+    void rejectsInvalidRangeAtLimit() throws Exception {
+        try (
+            HeadInputStream stream = new HeadInputStream(
+                new ByteArrayInputStream(new byte[] {41}), 0
+            )
+        ) {
+            MatcherAssert.assertThat(
+                "Invalid range must not return EOF",
+                () -> stream.read(new byte[1], 2, 0),
+                new Throws<>(IndexOutOfBoundsException.class)
+            );
+        }
+    }
+
+    @Test
+    void rejectsRangeBeforeClippingToHead() throws Exception {
+        try (
+            HeadInputStream stream = new HeadInputStream(
+                new ByteArrayInputStream(new byte[] {59, 61}), 1
+            )
+        ) {
+            MatcherAssert.assertThat(
+                "The head limit must not hide an invalid range",
+                () -> stream.read(new byte[1], 0, 2),
+                new Throws<>(IndexOutOfBoundsException.class)
+            );
+        }
+    }
+
+    @Test
+    void rejectsNullBufferAtLimit() throws Exception {
+        try (
+            HeadInputStream stream = new HeadInputStream(
+                new ByteArrayInputStream(new byte[] {67}), 0
+            )
+        ) {
+            MatcherAssert.assertThat(
+                "Null buffer must not return EOF",
+                () -> stream.read(null, 0, 0),
+                new Throws<>(NullPointerException.class)
             );
         }
     }
