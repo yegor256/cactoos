@@ -9,7 +9,6 @@ assets:
   pubring.gpg: yegor256/home#assets/pubring.gpg
   secring.gpg: yegor256/home#assets/secring.gpg
 architect:
-  - victornoel
   - yegor256
 install: |
   pdd -f /dev/null
