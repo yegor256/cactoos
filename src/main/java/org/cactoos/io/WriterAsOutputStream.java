@@ -14,6 +14,7 @@ import java.nio.charset.CharsetDecoder;
 import java.nio.charset.CoderResult;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 import org.cactoos.Scalar;
 import org.cactoos.scalar.Sticky;
 import org.cactoos.scalar.Unchecked;
@@ -172,6 +173,7 @@ final class WriterAsOutputStream extends OutputStream {
     @Override
     public void write(final byte[] buffer, final int offset,
         final int length) throws IOException {
+        Objects.checkFromIndexSize(offset, length, buffer.length);
         int left = length;
         int start = offset;
         while (left > 0) {
