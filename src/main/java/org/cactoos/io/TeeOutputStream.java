@@ -14,7 +14,6 @@ import java.io.OutputStream;
  *
  * @since 0.16
  */
-@SuppressWarnings("PMD.UseTryWithResources")
 public final class TeeOutputStream extends OutputStream {
 
     /**
@@ -78,10 +77,8 @@ public final class TeeOutputStream extends OutputStream {
 
     @Override
     public void close() throws IOException {
-        try {
+        try (this.copy) {
             this.target.close();
-        } finally {
-            this.copy.close();
         }
     }
 }
