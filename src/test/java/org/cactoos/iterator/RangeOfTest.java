@@ -9,6 +9,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.cactoos.list.ListOf;
 import org.hamcrest.MatcherAssert;
+import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
 import org.llorllale.cactoos.matchers.HasValues;
 
@@ -89,6 +90,19 @@ final class RangeOfTest {
                 LocalDate.of(2017, 1, 2),
                 LocalDate.of(2017, 1, 3)
             )
+        );
+    }
+
+    @Test
+    void stopsAfterTheLargestValueOfItsType() {
+        final RangeOf<Integer> range = new RangeOf<>(
+            Integer.MAX_VALUE, Integer.MAX_VALUE, value -> value + 1
+        );
+        range.next();
+        MatcherAssert.assertThat(
+            "Must not continue after the inclusive upper bound",
+            range.hasNext(),
+            new IsEqual<>(false)
         );
     }
 }
