@@ -37,7 +37,7 @@ public final class ResourceOf implements Input {
     /**
      * Fallback.
      */
-    private final Func<Text, Input> fallback;
+    private final Func<? super Text, ? extends Input> fallback;
 
     /**
      * Resource class loader, deferred.
@@ -93,7 +93,8 @@ public final class ResourceOf implements Input {
      * @since 0.49
      */
     public ResourceOf(final CharSequence res,
-        final Func<CharSequence, Input> fbk, final Class<?> cls) {
+        final Func<? super CharSequence, ? extends Input> fbk,
+        final Class<?> cls) {
         this(res, fbk, (Scalar<ClassLoader>) cls::getClassLoader);
     }
 
@@ -105,7 +106,8 @@ public final class ResourceOf implements Input {
      * @param ldr Resource class loader
      */
     public ResourceOf(final CharSequence res,
-        final Func<CharSequence, Input> fbk, final ClassLoader ldr) {
+        final Func<? super CharSequence, ? extends Input> fbk,
+        final ClassLoader ldr) {
         this(res, fbk, (Scalar<ClassLoader>) () -> ldr);
     }
 
@@ -117,7 +119,8 @@ public final class ResourceOf implements Input {
      * @param ldr Resource class loader, deferred
      */
     private ResourceOf(final CharSequence res,
-        final Func<CharSequence, Input> fbk, final Scalar<ClassLoader> ldr) {
+        final Func<? super CharSequence, ? extends Input> fbk,
+        final Scalar<ClassLoader> ldr) {
         this(new TextOf(res), input -> fbk.apply(input.asString()), ldr);
     }
 
@@ -138,7 +141,7 @@ public final class ResourceOf implements Input {
      * @param fbk Fallback
      */
     public ResourceOf(final CharSequence res,
-        final Func<CharSequence, Input> fbk) {
+        final Func<? super CharSequence, ? extends Input> fbk) {
         this(
             res, fbk,
             (Scalar<ClassLoader>) () -> Thread.currentThread().getContextClassLoader()
@@ -223,7 +226,8 @@ public final class ResourceOf implements Input {
      * @param res Resource name
      * @param fbk Fallback
      */
-    public ResourceOf(final Text res, final Func<Text, Input> fbk) {
+    public ResourceOf(final Text res,
+        final Func<? super Text, ? extends Input> fbk) {
         this(
             res, fbk,
             (Scalar<ClassLoader>) () -> Thread.currentThread().getContextClassLoader()
@@ -238,7 +242,8 @@ public final class ResourceOf implements Input {
      * @param ldr Resource class loader
      */
     public ResourceOf(final Text res,
-        final Func<Text, Input> fbk, final ClassLoader ldr) {
+        final Func<? super Text, ? extends Input> fbk,
+        final ClassLoader ldr) {
         this(res, fbk, (Scalar<ClassLoader>) () -> ldr);
     }
 
@@ -250,7 +255,8 @@ public final class ResourceOf implements Input {
      * @param ldr Resource class loader, deferred
      */
     private ResourceOf(final Text res,
-        final Func<Text, Input> fbk, final Scalar<ClassLoader> ldr) {
+        final Func<? super Text, ? extends Input> fbk,
+        final Scalar<ClassLoader> ldr) {
         this.path = res;
         this.loader = ldr;
         this.fallback = fbk;

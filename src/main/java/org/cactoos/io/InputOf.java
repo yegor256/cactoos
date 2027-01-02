@@ -94,7 +94,7 @@ public final class InputOf implements Input {
      *
      * @param scalar The url
      */
-    public InputOf(final Scalar<URL> scalar) {
+    public InputOf(final Scalar<? extends URL> scalar) {
         this(() -> new IoChecked<>(scalar).value().openStream());
     }
 

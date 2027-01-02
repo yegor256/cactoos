@@ -12,10 +12,12 @@ import java.io.StringReader;
 import java.net.Proxy;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicBoolean;
+import org.cactoos.Scalar;
 import org.cactoos.bytes.BytesOf;
 import org.cactoos.text.TextOf;
 import org.hamcrest.MatcherAssert;
@@ -41,6 +43,19 @@ import org.takes.tk.TkHtml;
  */
 @SuppressWarnings({"unchecked", "PMD.CloseInlineResourceRule"})
 final class InputOfTest {
+
+    @Test
+    void readsFromUrlScalar(final @TempDir Path folder) throws IOException {
+        final Path file = folder.resolve("source.txt");
+        final String content = "Local URL content";
+        Files.write(file, content.getBytes(StandardCharsets.UTF_8));
+        final Scalar<? extends URL> source = () -> file.toUri().toURL();
+        MatcherAssert.assertThat(
+            "Must read the file supplied by the URL scalar",
+            new InputOf(source),
+            new HasContent(content)
+        );
+    }
 
     @Test
     void readsAlternativeInputForFileCase() {

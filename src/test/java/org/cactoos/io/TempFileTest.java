@@ -7,6 +7,8 @@ package org.cactoos.io;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
+import org.cactoos.Scalar;
 import org.cactoos.Text;
 import org.cactoos.text.FormattedText;
 import org.cactoos.text.TextOf;
@@ -14,6 +16,7 @@ import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.AllOf;
 import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.llorllale.cactoos.matchers.EndsWith;
 import org.llorllale.cactoos.matchers.Satisfies;
 import org.llorllale.cactoos.matchers.StartsWith;
@@ -24,6 +27,26 @@ import org.llorllale.cactoos.matchers.StartsWith;
  * @since 1.0
  */
 final class TempFileTest {
+
+    @Test
+    void createsFilesInSuppliedDirectory(final @TempDir Path folder)
+        throws Exception {
+        final Scalar<? extends Path> dir = () -> folder;
+        try (
+            TempFile first = new TempFile(dir, "first", ".txt");
+            TempFile second = new TempFile(
+                dir, new TextOf("second"), new TextOf(".txt")
+            )
+        ) {
+            MatcherAssert.assertThat(
+                "Must create both files in the supplied directory",
+                Arrays.asList(
+                    first.value().getParent(), second.value().getParent()
+                ),
+                new IsEqual<>(Arrays.asList(folder, folder))
+            );
+        }
+    }
 
     @Test
     void createFile() throws Exception {
